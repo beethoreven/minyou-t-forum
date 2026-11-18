@@ -1,0 +1,12 @@
+.DS_Store
+*.log
+.env
+venv/
+__pycache__/
+node_modules/
+# .claude/ 大部分是本機的（settings.local.json、session 快取等），不進版控；
+# .claude/skills/ 是刻意例外：專案自帶的 skill 要跟著 clone 到任何機器。
+.claude/*
+!.claude/skills/
+# 本機測試用的社區文件，不進版控。
+/Minyou_T_doc/
