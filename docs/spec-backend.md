@@ -180,19 +180,25 @@
 
 ### 論壇寫不進個人的 Google Drive
 
-2026-11-18 查證：服務帳號在 Google Drive 沒有自己的儲存空間，在別人（個人帳號）的資料夾裡建立檔案會被拒絕，錯誤是 `storageQuotaExceeded`、訊息是「Service Accounts do not have storage quota」。把資料夾共用給服務帳號並給編輯權限也沒用。Google 建議的兩條路是共用雲端硬碟（要 Google Workspace，個人帳號沒有）或用資料夾主人的身分寫入。這份查證來自社群與廠商的回報，沒有找到 Google 官方文件，也還沒有在這個專案實際撞過一次。
+2026-11-18 查證：服務帳號在 Google Drive 沒有自己的儲存空間，在別人（個人帳號）的資料夾裡建立檔案會被拒絕，錯誤是 `storageQuotaExceeded`、訊息是「Service Accounts do not have storage quota」。把資料夾共用給服務帳號並給編輯權限也沒用。Google 建議的兩條路是共用雲端硬碟（要 Google Workspace，個人帳號沒有）或用資料夾主人的身分寫入。Google 官方文件也這樣寫（Drive API 的 [Shared drives overview](https://developers.google.com/workspace/drive/api/guides/about-shareddrives) 與 [Resolve errors](https://developers.google.com/workspace/drive/api/guides/handle-errors)：「Service accounts don't have storage quota and can't own any files」）。在這個專案沒有實際試過。
 
 這件事決定了兩個做法：
 
 - **後台的「新增文檔」**【指定要有；做法是建議】：不經過論壇上傳，而是開啟 Google Drive 的那個資料夾（`GET /admin/documents` 回資料夾的網址），由有編輯權限的人直接放檔案進去。
 - **文章的附圖**【指定：最多五張、480P、放 `Pic` 資料夾】：存圖是請一支 Apps Script 代勞（`tools/apps_script/pictures.gs`）。它由資料夾的主人部署、用主人的身分執行，所以檔案算主人的、用主人的空間。backend 跟它之間用一個密語確認身分，它只會動 `Pic` 資料夾。讀圖用服務帳號，跟讀文件一樣。【建議】
-  - 沒有設定這支指令碼時，`/auth/status` 的 `can_attach_pictures` 是 false，web 不顯示選圖片的地方；論壇其他功能照常。這樣上線的順序不會被它卡住。
+  - **沒有設定這支指令碼時，新的圖存在資料庫**（`stored_pictures` 表、`DatabasePictures`），功能完全一樣。這是正式環境的預設。【建議，偏離「放 `Pic` 資料夾」的指定；依據是使用者說的「這些做法都不行，就找適合的免費儲存空間」】
+  - 設定了指令碼之後，新的圖改存 Google Drive 的 `Pic`。之前存在資料庫的圖照樣讀得到：代號是 `db:` 開頭的就在資料庫，其他的在 Google Drive（`PictureStores`）。
   - web 先把圖縮成 480P 的 JPEG 才上傳，backend 只檢查張數、大小、檔頭，不做影像處理。
   - 存圖要等外面的服務，可能好幾秒，所以在兩次資料庫連線之間做，不佔著連線。文章沒建立成功時，剛存的圖會順手刪掉。
   - 文章刪除時圖片一起刪（丟進 Google Drive 的垃圾桶）。刪不掉不算錯，只是多留幾個沒人用的檔案。
   - 本機開發與測試把圖存在 `DOCUMENTS_DIR` 底下的 `Pic`，不用 Apps Script。
 
-如果之後覺得 Apps Script 這一段太麻煩，替代做法是把圖片改存資料庫：不用任何 Google 設定，但圖片就不在 `Pic` 資料夾裡了。這要使用者決定。
+使用者在 2026-11-18 提了兩個做法，都查過了，都不能直接用：
+
+- **照 all-mo-diary、mama-fufood 的做法**：那兩個 App 是用「每位使用者自己的 Google 授權」（`drive.appdata`、`drive.file`）把檔案存進**他自己的**雲端硬碟（見 `mama-fufood-app/lib/services/drive_store.dart`）。論壇要的是所有住戶的圖都進同一個人的資料夾：別的住戶沒有權限寫進去，各自存在自己的雲端硬碟別人又看不到。Apps Script「用資料夾主人的身分執行」，就是這個做法搬到伺服器這一邊的版本。
+- **把服務帳號設成編輯者**：沒用。限制不在權限，而在服務帳號不能擁有檔案。
+
+所以照使用者說的第三條路，找免費的儲存空間。選的是現成的資料庫：不用申請新的服務、不用新的金鑰，480P 的圖一張只有幾十 KB。Neon 免費方案的容量大約 0.5 GB，放得下上萬張；接近上限時再考慮搬到物件儲存（Cloudflare R2、Supabase Storage 這類都要另外申請帳號與金鑰，圖片量這麼小時不值得）。
 
 ## 7. 設定（環境變數）【建議】
 

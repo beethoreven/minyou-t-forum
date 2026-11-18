@@ -173,9 +173,11 @@ Render 免費方案的服務閒置 15 分鐘就休息，下一位訪客要等它
 
 這支 `/health` 不碰資料庫，不會把 Neon 叫醒。做了這一步，這個 Render workspace 就不要再放別的醒著的服務（見步驟 8 的說明）。
 
-### 13. 開放文章附圖（你，約五分鐘）
+### 13.（選用）把附圖放進 Google Drive 的 Pic（你，約五分鐘）
 
-論壇的程式沒辦法自己把檔案寫進你個人的 Google Drive（Google 的限制），所以附圖要靠一支你自己部署的小程式代為存檔。沒做這一步，論壇照常運作，只是發文時不會出現選圖片的地方。
+**附圖不用做這一步就能用**，預設存在資料庫。
+
+論壇的程式沒辦法自己把檔案寫進你個人的 Google Drive（Google 的規定：服務帳號不能擁有檔案，設成編輯者也一樣）。想讓圖片出現在雲端資料夾的 `Pic` 裡，要靠一支你自己部署的小程式代為存檔。不做這一步，功能完全一樣，只是圖片不在 Google Drive 裡。
 
 1. 用**文件資料夾主人的那個 Google 帳號**打開 <https://script.google.com/home>，按「新專案」。
 2. 把編輯器裡原本的內容全部刪掉，貼上這個檔案的全部內容：<https://github.com/beethoreven/minyou_t_forum-backend/blob/main/tools/apps_script/pictures.gs>。專案名稱可以改成 `minyou_t_forum-pictures`，按存檔。
@@ -190,7 +192,7 @@ Render 免費方案的服務閒置 15 分鐘就休息，下一位訪客要等它
 6. 到 Render 的 `minyou-t-forum-backend` →「Environment」，加兩個環境變數，存檔：
    - `APPS_SCRIPT_URL`：上一步的網址
    - `APPS_SCRIPT_SECRET`：第 3 步的那串亂碼
-7. Render 重新部署完之後，登出再登入一次，到「社區論壇」→「新增文章」，應該看得到「附圖」。附一張圖發出去，再到 Google Drive 的 `Pic` 資料夾確認檔案在裡面。
+7. Render 重新部署完之後，發一篇附圖的文章，再到 Google Drive 的 `Pic` 資料夾確認檔案在裡面。之前存在資料庫的圖不會搬過去，但照樣看得到。
 
 「所有人」可以連到那個網址，但沒有密語的請求一律被拒絕，而且那支小程式只會動 `Pic` 資料夾，碰不到你 Google Drive 裡的其他東西。之後如果改了那支程式的內容，要在「部署」→「管理部署作業」建立新版本才會生效。
 
