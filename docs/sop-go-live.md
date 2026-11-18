@@ -130,7 +130,7 @@ Claude 會做這幾件事：
 
 5. 按「Create Web Service」，等它顯示 Live。設定有錯的話服務起不來，Logs 裡會用中文寫是哪一個設定有問題。
 6. 複製畫面上方的網址（`https://….onrender.com`）。**這個網址貼給 Claude。**
-7. 用瀏覽器打開 `https://<那個網址>/health`，看到 `{"status":"ok"}` 就是 backend 起來了。
+7. 用瀏覽器打開 `https://<那個網址>/health`，看到 `{"status":"ok","version":"…"}` 就是 backend 起來了。`version` 是現在跑的那一版程式的代號，之後每次更新都會變。
 
 ### 9. GitHub Pages：讓 web 上線
 

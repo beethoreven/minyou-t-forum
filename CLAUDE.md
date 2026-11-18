@@ -35,6 +35,7 @@
 | 5 | 使用者 | SOP 第 11 步驗證：用自己的 Google 帳號在線上登入、發公告、下載文件、關掉分頁再打開。**還沒做** |
 
 - 進度（2026-11-18）：使用者已經建好登入用的用戶端 ID 並給了 Claude，已填進 `js/config.js` 與 `.env`。他在「把 Google Drive 資料夾共用給服務帳號」那一步卡住過：把用戶端 ID 當成服務帳號的 email 貼進共用視窗，Google Drive 回「系統無法判讀…的電子郵件地址」。已經跟他說明要貼的是服務帳號的 email，SOP 也補了說明。服務帳號建了沒有、Neon 建了沒有，還不知道。
+- **push 之後怎麼確認線上換版了**：backend 看 `curl https://minyou-t-forum-backend.onrender.com/health` 回的 `version`，要等於 `git -C minyou_t_forum-backend rev-parse --short HEAD`（通常一分鐘內）。web 看 `gh api repos/beethoreven/minyou_t_forum-web/pages/builds/latest` 的 commit。這兩個都確認過才算上線了。
 - **push 是對外的動作，使用者說好才做。** 兩個子專案是公開的 repo，推上去就公開了；而且 backend 推到 `main` 會讓 Render 重新部署，web 推到 `main` 會更新 GitHub Pages。這一層（`minyou_t_forum`）是私有的，裡面有維護筆記，不要改成公開。本機 `gh` 已經登入帳號 `beethoreven`。
 - 秘密（Neon 的連線字串、服務帳號的金鑰）只由使用者自己貼進 Render，不要請他貼到對話裡，也不要寫進任何檔案。
 

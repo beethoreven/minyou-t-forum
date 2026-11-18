@@ -139,7 +139,7 @@
 - 成員列表與文章的回覆不分頁，一次回全部（規模小）。
 - 請求大小上限 64 KB；發文章因為可以附圖，放寬到 3 MB。
 - 只接受 `ALLOWED_ORIGINS` 列出的 web 來源。
-- `GET /health` 不碰資料庫，給保活用。
+- `GET /health` 不碰資料庫，給保活用。它也回現在跑的是哪一版：git commit 的前七碼，來自 Render 自動設定的 `RENDER_GIT_COMMIT`；本機是 `local`。push 之後用它確認 Render 換版了沒有。
 
 | 方法與路徑 | 誰可以用 | 做什麼 |
 |---|---|---|
