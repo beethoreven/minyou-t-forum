@@ -20,6 +20,7 @@
 2. 使用者接著要求「正式做完」，並追加指定：主色改檜木紅；加入後台、開始區分權限，使用者目前只有他一個人；一般使用者有審核中與已審核，管理員與版主都是已審核，管理員可以做所有事，版主基本上也可以但不能動管理員的權限，一般使用者只能發文、不能發公告；使用者管理照 boo-king-king 與 zh-cn-to-tw 的做法。
 3. 登入（Google）、註冊審核、角色權限、後台、讀 Google Drive 的模組、上線用的設定都寫好了，本機跑得起來。
 4. 使用者說「建立並 push」之後，三個 repo 已經建立並 push：`minyou_t_forum-backend`、`minyou_t_forum-web` 公開，`minyou_t_forum`（這一層）私有。
+5. web 與 backend 上線之後，使用者在線上邊用邊提了一批修改：後台加上「新增公告」「新增文檔」；整個網站的字加大到兩倍（社區長輩多）；文章可以附圖（最多五張、壓成 480P、放雲端資料夾的 `Pic`）；審核中畫面的文字分兩行；頁首把審核中的人標成「審核中」、不能出現 `false`；還不能用論壇的人，網址不該停在 `#/admin`。這一批都寫好、在本機確認過了。有沒有 push 上線，看兩個子專案的 `git status` 與 `git log origin/main..`。
 
 ### 接下來要做的事（照順序）
 
@@ -27,11 +28,11 @@
 
 | 步驟 | 誰做 | 內容 |
 |---|---|---|
-| 1 | 使用者 | SOP 第 1 到 6 步：Google Cloud（登入用的用戶端 ID、服務帳號）、Google Drive 資料夾、Neon。用戶端 ID 已完成，其餘還不確定做到哪裡 |
+| 1 | 使用者 | SOP 第 1 到 6 步：Google Cloud（登入用的用戶端 ID、服務帳號）、Google Drive 資料夾、Neon。**已完成到 backend 起得來的程度**（2026-11-18）。文件的來源他在 Render 填的是 Google Drive，還是暫時的 `DOCUMENTS_DIR=local_documents`，從外面看不出來，要等他登入後看「社區文檔」頁籤才知道 |
 | 2 | Claude | **已完成（2026-11-18）**：用戶端 ID 填進 `js/config.js` 與 `.env`；兩個子專案的 README；建 GitHub repo、commit、push、掛 submodule |
-| 3 | 使用者 | SOP 第 8、9 步：Render、GitHub Pages |
-| 4 | Claude | 使用者給了 backend 的網址之後：填進 `js/config.js`，commit、push |
-| 5 | 使用者 | SOP 第 11 步驗證 |
+| 3 | 使用者 | **已完成（2026-11-18）**：Render 上的 backend 在 `https://minyou-t-forum-backend.onrender.com`。GitHub Pages 由 Claude 開好 |
+| 4 | Claude | **不用做**：Render 給的網址跟 `js/config.js` 原本填的一模一樣，web 不用改 |
+| 5 | 使用者 | SOP 第 11 步驗證：用自己的 Google 帳號在線上登入、發公告、下載文件、關掉分頁再打開。**還沒做** |
 
 - 進度（2026-11-18）：使用者已經建好登入用的用戶端 ID 並給了 Claude，已填進 `js/config.js` 與 `.env`。他在「把 Google Drive 資料夾共用給服務帳號」那一步卡住過：把用戶端 ID 當成服務帳號的 email 貼進共用視窗，Google Drive 回「系統無法判讀…的電子郵件地址」。已經跟他說明要貼的是服務帳號的 email，SOP 也補了說明。服務帳號建了沒有、Neon 建了沒有，還不知道。
 - **push 是對外的動作，使用者說好才做。** 兩個子專案是公開的 repo，推上去就公開了；而且 backend 推到 `main` 會讓 Render 重新部署，web 推到 `main` 會更新 GitHub Pages。這一層（`minyou_t_forum`）是私有的，裡面有維護筆記，不要改成公開。本機 `gh` 已經登入帳號 `beethoreven`。
@@ -41,8 +42,7 @@
 
 | 哪裡 | 現在的值 | 什麼時候換掉 |
 |---|---|---|
-| `js/config.js` 的正式 backend 網址 | `https://minyou-t-forum-backend.onrender.com`，是猜的 | 使用者在 Render 建好服務、給了實際的網址之後 |
-| `.env` 的 `FIRST_ADMIN_EMAIL` | Claude 先填了使用者的 Gmail | 使用者如果要用別的 Google 帳號當管理員就改 |
+| 文章附圖（線上） | 線上還不能附圖，發文的畫面不會出現選圖片的地方 | 使用者照 `docs/sop-go-live.md` 第 13 步部署 Apps Script，並在 Render 填 `APPS_SCRIPT_URL`、`APPS_SCRIPT_SECRET` 之後 |
 | 本機開發資料庫 | 有一筆第一階段留下的帳號「測試使用者」（`local-test-user@localhost`，已停用），是一則測試公告的作者 | 不影響什麼；正式的資料庫是全新的，不會有它 |
 
 ### 還沒驗證過的
@@ -51,7 +51,12 @@
 
 - **真的用 Google 登入**：用戶端 ID 已經填好，本機的登入按鈕畫得出來，主控台沒有「來源不被允許」的錯誤。但還沒有人真的按下去登入過（要使用者本人的 Google 帳號）。之前本機都是用 `tools/dev_session.py` 直接發憑證來測的。
 - **真的連 Google Drive**：讀 Google Drive 的模組只用假的回應測過邏輯，沒有連過真的。
-- **上線之後的一切**：Render、Neon、GitHub Pages、跨來源的請求、手機實機。
+- **線上，已經確認的**（2026-11-18）：backend 的 `/health` 回 ok；沒帶憑證的請求回 401；只放行 `https://beethoreven.github.io` 這個來源，帶登入憑證的 PUT 的預檢也過；線上的網站打得開、登入按鈕畫得出來、主控台沒有錯誤，從那個網頁連得到 backend。
+- **線上，使用者自己走過的**（2026-11-18）：用 Google 登入、用另一個帳號註冊並看到審核中的畫面。所以線上的 Google 登入與註冊是通的。管理員是 `beethoreven@gmail.com`（使用者指定）。
+- **線上，還沒確認的**：登入之後的每一個功能、Google Drive 的文件有沒有列出來、手機實機。
+- **「false」那個錯**：使用者在線上看到頁首多出 `false`。原因是把 `條件 && 元素` 直接傳給 `replaceChildren`，條件不成立時 `false` 被當成文字顯示。同一個寫法也讓每一則公告的內容頁底下多出 `false`，那一處是事後自己查出來的。兩處都改用 `js/ui.js` 的 `fill` 了。這個錯從加上權限那一版就在，當時沒有在瀏覽器裡打開過公告的內容頁，所以沒發現。以後畫面上有條件的內容一律用 `fill` 或 `el`。
+- **附圖**：本機用本機資料夾走通了（1600×1200 的圖在瀏覽器縮成 640×480，上傳、顯示都正常；自動測試涵蓋張數、大小、檔頭、刪文一起刪圖）。透過 Apps Script 存進 Google Drive 那一段只用假的回應測過，使用者還沒部署那支指令碼，Apps Script 本身也還沒有人執行過。
+- **「服務帳號寫不進個人的 Google Drive」**：是網路上查到的，沒有在這個專案實際撞過。後台的「新增文檔」改成開啟資料夾、附圖改用 Apps Script，都是根據這一點，細節與替代做法在 `docs/spec-backend.md` 第 6 節。
 - 有驗證的：backend 的 190 個自動測試全過；本機在瀏覽器走過註冊 → 審核中 → 管理員在後台通過審核，重新整理後還是登入狀態。公告與文章的新增、編輯、刪除、回覆、文件下載在加上權限之後沒有再用瀏覽器操作過。
 
 ### 本機怎麼跑
@@ -85,8 +90,8 @@ cd minyou_t_forum-backend && .venv/bin/python tools/dev_session.py someone@examp
 
 | 資料夾 | 做什麼 | 目前狀態 |
 |---|---|---|
-| `minyou_t_forum-backend` | Flask API：登入、註冊審核、公告、文章、回覆、文件、後台 | submodule，<https://github.com/beethoreven/minyou_t_forum-backend>（公開）。還沒部署到 Render |
-| `minyou_t_forum-web` | 不用框架、沒有 build 流程的 web | submodule，<https://github.com/beethoreven/minyou_t_forum-web>（公開）。GitHub Pages 還沒開 |
+| `minyou_t_forum-backend` | Flask API：登入、註冊審核、公告、文章、回覆、文件、後台 | submodule，<https://github.com/beethoreven/minyou_t_forum-backend>（公開）。已部署到 Render：`https://minyou-t-forum-backend.onrender.com` |
+| `minyou_t_forum-web` | 不用框架、沒有 build 流程的 web | submodule，<https://github.com/beethoreven/minyou_t_forum-web>（公開）。GitHub Pages 已經開好（2026-11-18，使用者同意後 Claude 用 `gh` 開的，`main` 分支的根目錄）：<https://beethoreven.github.io/minyou_t_forum-web/> |
 | `Minyou_T_doc` | 本機測試用的文件資料夾，使用者放的檔案 | 被 `.gitignore` 忽略，不進版控 |
 | `docs` | 規格與上線 SOP | 在 meta repo 裡 |
 
@@ -109,5 +114,7 @@ cd minyou_t_forum-backend && .venv/bin/python tools/dev_session.py someone@examp
 
 ## 待處理事項
 
-- 上線：見上面「接下來要做的事」。目前等使用者做完第 1 步剩下的部分與第 3 步（Render、GitHub Pages），並回報 backend 的網址。
+- 上線：web 與 backend 都在線上了。目前等使用者在線上實際登入驗證（SOP 第 11 步）。保活的外部排程（SOP 第 12 步）是選用的，使用者還沒決定。
+- 三個 repo 都可能有還沒 commit、push 的修改（見上面「經過」第 5 點）。動手前先看 `git status`。commit、push 前一樣要使用者說好；backend 推上去會讓 Render 重新部署，web 推上去會更新線上的網站。
+- 附圖要等使用者做 SOP 第 13 步才會在線上出現。
 - 兩個子專案的 README 寫的步驟（本機執行、部署）還沒有人照著從頭跑過一次，上線時順便核對。

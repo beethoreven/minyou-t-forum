@@ -73,6 +73,10 @@
 
 `id`、`post_id`（指向 posts，文章刪除時回覆一起刪）、`body`、`author_id`、`created_at`。
 
+### post_images（文章的附圖）
+
+`id`、`post_id`（指向 posts，文章刪除時一起刪）、`file_id`（圖片存放處的代號）、`created_at`。圖片本身不在資料庫裡。
+
 ### 共通規則
 
 - 時間一律存 UTC，API 回 ISO 8601 格式，web 顯示時轉成台灣時間。
@@ -133,7 +137,7 @@
 - 請求與回應都是 JSON。錯誤一律回 `{"error": "給人看的訊息", "code": "代碼"}`。
 - 列表一次 20 筆，新的在前面。要下一批時帶 `?before=<上一批最後一筆的 id>`，回應裡的 `has_more` 說還有沒有。
 - 成員列表與文章的回覆不分頁，一次回全部（規模小）。
-- 請求大小上限 64 KB。
+- 請求大小上限 64 KB；發文章因為可以附圖，放寬到 3 MB。
 - 只接受 `ALLOWED_ORIGINS` 列出的 web 來源。
 - `GET /health` 不碰資料庫，給保活用。
 
@@ -146,13 +150,15 @@
 | `GET /announcements`、`GET /announcements/<id>` | 已審核 | 公告列表、公告內容 |
 | `POST /announcements`、`PUT`、`DELETE /announcements/<id>` | 版主、管理員 | 新增、編輯、刪除公告 |
 | `GET /posts`、`GET /posts/<id>` | 已審核 | 文章列表（含回覆數）、文章內容與全部回覆 |
-| `POST /posts` | 已審核 | 新增文章 |
+| `POST /posts` | 已審核 | 新增文章。可以附最多五張圖，放在請求的 `images` 裡，每張是 base64 編碼的 JPEG、最多 300 KB |
+| `GET /posts/<id>/images/<圖片編號>` | 已審核 | 文章的一張附圖 |
 | `PUT /posts/<id>`、`DELETE /posts/<id>` | 作者本人、版主、管理員 | 編輯、刪除文章（回覆一起刪） |
 | `POST /posts/<id>/replies` | 已審核 | 回覆 |
 | `DELETE /replies/<id>` | 作者本人、版主、管理員 | 刪除回覆 |
 | `GET /documents`、`GET /documents/<file_id>/download` | 已審核 | 文件清單、下載 |
 | `GET /admin/users` | 版主、管理員 | 成員列表，審核中的排最前面 |
 | `PUT /admin/users/<id>` | 版主、管理員 | 改顯示名稱、戶號、角色、狀態。回應的 `changed` 說這次有沒有真的改到東西 |
+| `GET /admin/documents` | 版主、管理員 | 文件放在哪裡、要去哪裡新增（後台的「新增文檔」用） |
 
 檢查規則：
 
@@ -172,6 +178,22 @@
 - 對 Google 的連線一律設逾時（10 秒）。讀不到時回 503，文件頁籤顯示「暫時讀不到文件」，其他頁籤不受影響。【建議】
 - 本機開發與測試改讀本機的一個資料夾（`DOCUMENTS_DIR`），不用連 Google Drive。兩種來源介面相同，設定只能擇一。【建議】
 
+### 論壇寫不進個人的 Google Drive
+
+2026-11-18 查證：服務帳號在 Google Drive 沒有自己的儲存空間，在別人（個人帳號）的資料夾裡建立檔案會被拒絕，錯誤是 `storageQuotaExceeded`、訊息是「Service Accounts do not have storage quota」。把資料夾共用給服務帳號並給編輯權限也沒用。Google 建議的兩條路是共用雲端硬碟（要 Google Workspace，個人帳號沒有）或用資料夾主人的身分寫入。這份查證來自社群與廠商的回報，沒有找到 Google 官方文件，也還沒有在這個專案實際撞過一次。
+
+這件事決定了兩個做法：
+
+- **後台的「新增文檔」**【指定要有；做法是建議】：不經過論壇上傳，而是開啟 Google Drive 的那個資料夾（`GET /admin/documents` 回資料夾的網址），由有編輯權限的人直接放檔案進去。
+- **文章的附圖**【指定：最多五張、480P、放 `Pic` 資料夾】：存圖是請一支 Apps Script 代勞（`tools/apps_script/pictures.gs`）。它由資料夾的主人部署、用主人的身分執行，所以檔案算主人的、用主人的空間。backend 跟它之間用一個密語確認身分，它只會動 `Pic` 資料夾。讀圖用服務帳號，跟讀文件一樣。【建議】
+  - 沒有設定這支指令碼時，`/auth/status` 的 `can_attach_pictures` 是 false，web 不顯示選圖片的地方；論壇其他功能照常。這樣上線的順序不會被它卡住。
+  - web 先把圖縮成 480P 的 JPEG 才上傳，backend 只檢查張數、大小、檔頭，不做影像處理。
+  - 存圖要等外面的服務，可能好幾秒，所以在兩次資料庫連線之間做，不佔著連線。文章沒建立成功時，剛存的圖會順手刪掉。
+  - 文章刪除時圖片一起刪（丟進 Google Drive 的垃圾桶）。刪不掉不算錯，只是多留幾個沒人用的檔案。
+  - 本機開發與測試把圖存在 `DOCUMENTS_DIR` 底下的 `Pic`，不用 Apps Script。
+
+如果之後覺得 Apps Script 這一段太麻煩，替代做法是把圖片改存資料庫：不用任何 Google 設定，但圖片就不在 `Pic` 資料夾裡了。這要使用者決定。
+
 ## 7. 設定（環境變數）【建議】
 
 名稱沿用其他專案已經在用的。每一個怎麼取得寫在 repo 的 `.env.example`。
@@ -183,7 +205,8 @@
 | `GOOGLE_CLIENT_ID` | 必填 | Google 登入用的 OAuth 用戶端 ID，web 的 `js/config.js` 要填同一個 |
 | `FIRST_ADMIN_EMAIL` | 必填 | 第一位管理員的 Google 帳號 |
 | `SERVICE_ACCOUNT_JSON`、`DRIVE_FOLDER_ID` | 正式環境必填 | 讀 Google Drive 用的服務帳號金鑰與資料夾 ID |
-| `DOCUMENTS_DIR` | 本機必填 | 本機的文件資料夾。跟上面兩個只能擇一 |
+| `APPS_SCRIPT_URL`、`APPS_SCRIPT_SECRET` | 選填，兩個要一起填 | 代為存圖的 Apps Script 的網址與密語。沒填就不能附圖 |
+| `DOCUMENTS_DIR` | 本機必填 | 本機的文件資料夾，附圖放在它底下的 `Pic`。跟上面四個只能擇一 |
 | `SESSION_IDLE_DAYS` | 選填，預設 90 | 登入憑證閒置幾天失效 |
 | `PORT` | 選填，預設 5180 | 本機啟動用的 port |
 
@@ -192,7 +215,7 @@
 
 ## 8. 這一版不做
 
-快取、背景工作與排程、連線池、資料庫遷移工具、頻率限制、email 通知、圖片與檔案上傳、搜尋、操作紀錄（誰審核、誰刪文）、在後台直接新增成員。
+快取、背景工作與排程、連線池、資料庫遷移工具、頻率限制、email 通知、公告的附圖、在論壇裡上傳文件、搜尋、操作紀錄（誰審核、誰刪文）、在後台直接新增成員。
 
 已知的限制：任何 Google 帳號都能登入並送出註冊。有人亂送時，版主或管理員把他停用即可，這一版不做防濫用。
 

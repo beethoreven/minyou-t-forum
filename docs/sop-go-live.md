@@ -96,6 +96,8 @@ Claude 會做這幾件事：
 
 ### 8. Render：建立 backend 服務
 
+**這一步已經在 2026-11-18 做完**：服務在 `https://minyou-t-forum-backend.onrender.com`。下面是當時的設定，之後要檢查或重建時用。
+
 1. 打開 <https://dashboard.render.com/>。**建議先開一個新的 workspace 專門放這個服務**（左上角的 workspace 選單 → 新增）：免費方案每個 workspace 每月共用 750 小時，一個整個月都醒著的服務就會用掉 744 小時，跟別的服務放在一起會超過。
 2. 按「New」→「Web Service」，連結 GitHub，選 `minyou_t_forum-backend`。
 3. 設定：
@@ -132,6 +134,8 @@ Claude 會做這幾件事：
 
 ### 9. GitHub Pages：讓 web 上線
 
+**這一步已經在 2026-11-18 做完，可以跳過**：Claude 用 `gh` 開好了，網站在 <https://beethoreven.github.io/minyou_t_forum-web/>。下面是當時的設定，之後要檢查或重設時用。
+
 1. 打開 <https://github.com/beethoreven/minyou_t_forum-web/settings/pages>。
 2. Source 選「Deploy from a branch」，Branch 選 `main`、資料夾選 `/ (root)`，按「Save」。
 3. 一兩分鐘後，網站會出現在 <https://beethoreven.github.io/minyou_t_forum-web/>。
@@ -141,6 +145,8 @@ Claude 會做這幾件事：
 ## 第四段：Claude（接上正式的 backend）
 
 ### 10. 回來跟 Claude 說：「backend 的網址是 …」
+
+**這一步已經在 2026-11-18 做完，可以跳過**：backend 的網址是 `https://minyou-t-forum-backend.onrender.com`，跟 web 原本填的一樣，所以 web 不用改。Claude 確認過 backend 的 `/health` 回 ok，線上的網站也連得到它。
 
 Claude 會把這個網址填進 web 的 `js/config.js`，commit、push。GitHub Pages 一兩分鐘後更新。
 
@@ -166,6 +172,27 @@ Render 免費方案的服務閒置 15 分鐘就休息，下一位訪客要等它
 3. 存檔。
 
 這支 `/health` 不碰資料庫，不會把 Neon 叫醒。做了這一步，這個 Render workspace 就不要再放別的醒著的服務（見步驟 8 的說明）。
+
+### 13. 開放文章附圖（你，約五分鐘）
+
+論壇的程式沒辦法自己把檔案寫進你個人的 Google Drive（Google 的限制），所以附圖要靠一支你自己部署的小程式代為存檔。沒做這一步，論壇照常運作，只是發文時不會出現選圖片的地方。
+
+1. 用**文件資料夾主人的那個 Google 帳號**打開 <https://script.google.com/home>，按「新專案」。
+2. 把編輯器裡原本的內容全部刪掉，貼上這個檔案的全部內容：<https://github.com/beethoreven/minyou_t_forum-backend/blob/main/tools/apps_script/pictures.gs>。專案名稱可以改成 `minyou_t_forum-pictures`，按存檔。
+3. 左邊的齒輪「專案設定」→ 最下面「指令碼屬性」→「新增指令碼屬性」，加兩個：
+   - `SECRET`：自己取一串夠長的亂碼（英數字，至少 30 個字）。**這是秘密**，等一下要原封不動填進 Render。
+   - `FOLDER_ID`：文件資料夾的代號，跟 Render 的 `DRIVE_FOLDER_ID` 一樣。
+4. 右上角「部署」→「新增部署作業」→ 類型按齒輪選「網頁應用程式」：
+   - 執行身分：**我**
+   - 誰可以存取：**所有人**
+   - 按「部署」。第一次會要求授權：選你的帳號 →「進階」→「前往（不安全）」→「允許」。這個警告是因為指令碼是你自己寫的、沒有送給 Google 審核，屬於正常情況。
+5. 複製部署完成後的「網頁應用程式」網址（`https://script.google.com/macros/s/…/exec`）。
+6. 到 Render 的 `minyou-t-forum-backend` →「Environment」，加兩個環境變數，存檔：
+   - `APPS_SCRIPT_URL`：上一步的網址
+   - `APPS_SCRIPT_SECRET`：第 3 步的那串亂碼
+7. Render 重新部署完之後，登出再登入一次，到「社區論壇」→「新增文章」，應該看得到「附圖」。附一張圖發出去，再到 Google Drive 的 `Pic` 資料夾確認檔案在裡面。
+
+「所有人」可以連到那個網址，但沒有密語的請求一律被拒絕，而且那支小程式只會動 `Pic` 資料夾，碰不到你 Google Drive 裡的其他東西。之後如果改了那支程式的內容，要在「部署」→「管理部署作業」建立新版本才會生效。
 
 ---
 
