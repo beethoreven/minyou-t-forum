@@ -1,4 +1,4 @@
-# 老爺華廈論壇（minyou_t_forum）backend 規格
+# 老爺華廈論壇（minyou-t-forum）backend 規格
 
 狀態：**已定案**（2026-11-18 使用者宣布）。同一天使用者追加了第二批指定（權限的分法、後台、使用者管理照 boo-king-king 與 zh-cn-to-tw 的做法），上線之後又追加了第三批（公告附圖、從後台上傳文檔、文檔放他的 Google Drive 而且之後要能換帳號），這份文件已經照新的指定改過。之後要改規格，先問使用者，改完同步更新這份文件。
 
@@ -18,7 +18,7 @@
 | 資料庫 | PostgreSQL 18，用 Neon | 【建議】同上 |
 | 部署 | Render，用 gunicorn 啟動（`wsgi.py`） | 【建議】同上 |
 | 版本 | Python 與每個套件都用當下最新的正式版，釘在 `.python-version` 與 `requirements.txt`（2026-11-18 查過） | 【指定】 |
-| Repo | 獨立的 repo `minyou_t_forum-backend`、獨立的 Render 服務，不掛進 router-backend | 【已確認】 |
+| Repo | 獨立的 repo `minyou-t-forum-backend`、獨立的 Render 服務，不掛進 router-backend | 【已確認】 |
 
 - 獨立 repo 的理由：教學範例要能單獨 clone、單獨執行；論壇的使用者是住戶，不適合跟自用的專案綁在同一個服務裡一起停機。
 - 獨立服務的代價：Render 免費方案的 750 小時是整個 workspace 共用的，同一個 workspace 放兩個保持醒著的服務會超過。上線 SOP 建議這個服務單獨放一個 workspace。
@@ -307,4 +307,4 @@
 1. backend 用獨立的 repo 與獨立的 Render 服務，不掛進 router-backend（第 2 節）。
 2. 刪除是真的刪掉，救不回來（第 3 節）。
 3. 文件清單只列一般檔案，Google 文件這類線上格式不列（第 6 節）。
-4. 子 repo 的名稱：`minyou_t_forum-backend`、`minyou_t_forum-web`。
+4. 子 repo 的名稱：`minyou-t-forum-backend`、`minyou-t-forum-web`。（原本是底線的 `minyou_t_forum-…`，2026-11-19 使用者決定整個專案改用連字號。）

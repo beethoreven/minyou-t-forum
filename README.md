@@ -1,4 +1,4 @@
-# minyou_t_forum
+# minyou-t-forum
 
 ## 中文
 
@@ -8,8 +8,8 @@
 
 | 子系統 | Repo | 部署/產出 |
 |---|---|---|
-| 後端 API（Flask、PostgreSQL） | [`minyou_t_forum-backend`](https://github.com/beethoreven/minyou_t_forum-backend) | Render |
-| 前端網站（不用框架、沒有 build 流程） | [`minyou_t_forum-web`](https://github.com/beethoreven/minyou_t_forum-web) | GitHub Pages（`https://beethoreven.github.io/minyou_t_forum-web/`） |
+| 後端 API（Flask、PostgreSQL） | [`minyou-t-forum-backend`](https://github.com/beethoreven/minyou-t-forum-backend) | Render |
+| 前端網站（不用框架、沒有 build 流程） | [`minyou-t-forum-web`](https://github.com/beethoreven/minyou-t-forum-web) | GitHub Pages（`https://beethoreven.github.io/minyou-t-forum-web/`） |
 
 用 Google 帳號登入，註冊後要經過審核；角色分成一般使用者、版主、管理員。
 
@@ -27,15 +27,15 @@
 
 ```bash
 # 第一次：建立 backend 的虛擬環境與設定檔（.env 裡的 GOOGLE_CLIENT_ID 與 FIRST_ADMIN_EMAIL 要自己填）
-cd minyou_t_forum-backend
+cd minyou-t-forum-backend
 python3.15 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 cp .env.example .env
 cd ..
 
 # 每次：啟動資料庫、backend、web（backend 與 web 各佔一個終端機）
-minyou_t_forum-backend/tools/local_db.sh start
-cd minyou_t_forum-backend && .venv/bin/python app.py
-cd minyou_t_forum-web && python3 -m http.server 8180 --bind 127.0.0.1
+minyou-t-forum-backend/tools/local_db.sh start
+cd minyou-t-forum-backend && .venv/bin/python app.py
+cd minyou-t-forum-web && python3 -m http.server 8180 --bind 127.0.0.1
 ```
 
 然後用瀏覽器打開 `http://localhost:8180`。「社區文檔」頁籤列出的是 `.env` 裡 `DOCUMENTS_DIR` 那個資料夾的檔案。
@@ -45,7 +45,7 @@ cd minyou_t_forum-web && python3 -m http.server 8180 --bind 127.0.0.1
 **第一次拿到全部程式碼：**
 
 ```bash
-git clone --recurse-submodules https://github.com/beethoreven/minyou_t_forum.git
+git clone --recurse-submodules https://github.com/beethoreven/minyou-t-forum.git
 ```
 
 **已經 clone 過，只是要把子模組抓齊：**
@@ -76,8 +76,8 @@ The project-overview repo for *老爺華廈論壇*, wiring its subsystems togeth
 
 | Subsystem | Repo | Deployment/Output |
 |---|---|---|
-| Backend API (Flask, PostgreSQL) | [`minyou_t_forum-backend`](https://github.com/beethoreven/minyou_t_forum-backend) | Render |
-| Frontend (no framework, no build step) | [`minyou_t_forum-web`](https://github.com/beethoreven/minyou_t_forum-web) | GitHub Pages (`https://beethoreven.github.io/minyou_t_forum-web/`) |
+| Backend API (Flask, PostgreSQL) | [`minyou-t-forum-backend`](https://github.com/beethoreven/minyou-t-forum-backend) | Render |
+| Frontend (no framework, no build step) | [`minyou-t-forum-web`](https://github.com/beethoreven/minyou-t-forum-web) | GitHub Pages (`https://beethoreven.github.io/minyou-t-forum-web/`) |
 
 Members sign in with a Google account and are reviewed after registering; roles are regular user, moderator and administrator.
 
@@ -95,15 +95,15 @@ Requires Python 3.15 and PostgreSQL 18 (`brew install postgresql@18`).
 
 ```bash
 # First time: create the backend's virtual environment and settings file (fill in GOOGLE_CLIENT_ID and FIRST_ADMIN_EMAIL in .env yourself)
-cd minyou_t_forum-backend
+cd minyou-t-forum-backend
 python3.15 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 cp .env.example .env
 cd ..
 
 # Every time: start the database, the backend and the web (backend and web each take a terminal)
-minyou_t_forum-backend/tools/local_db.sh start
-cd minyou_t_forum-backend && .venv/bin/python app.py
-cd minyou_t_forum-web && python3 -m http.server 8180 --bind 127.0.0.1
+minyou-t-forum-backend/tools/local_db.sh start
+cd minyou-t-forum-backend && .venv/bin/python app.py
+cd minyou-t-forum-web && python3 -m http.server 8180 --bind 127.0.0.1
 ```
 
 Then open `http://localhost:8180` in a browser. The 社區文檔 tab lists the files in the folder that `DOCUMENTS_DIR` in `.env` points to.
@@ -113,7 +113,7 @@ Then open `http://localhost:8180` in a browser. The 社區文檔 tab lists the f
 **First time cloning everything:**
 
 ```bash
-git clone --recurse-submodules https://github.com/beethoreven/minyou_t_forum.git
+git clone --recurse-submodules https://github.com/beethoreven/minyou-t-forum.git
 ```
 
 **Already cloned, just need to fetch the submodules:**

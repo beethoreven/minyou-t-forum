@@ -1,6 +1,6 @@
-[submodule "minyou_t_forum-backend"]
-	path = minyou_t_forum-backend
-	url = https://github.com/beethoreven/minyou_t_forum-backend.git
-[submodule "minyou_t_forum-web"]
-	path = minyou_t_forum-web
-	url = https://github.com/beethoreven/minyou_t_forum-web.git
+[submodule "minyou-t-forum-backend"]
+	path = minyou-t-forum-backend
+	url = https://github.com/beethoreven/minyou-t-forum-backend.git
+[submodule "minyou-t-forum-web"]
+	path = minyou-t-forum-web
+	url = https://github.com/beethoreven/minyou-t-forum-web.git

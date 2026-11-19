@@ -1,4 +1,4 @@
-# 老爺華廈論壇（minyou_t_forum）上線 SOP
+# 老爺華廈論壇（minyou-t-forum）上線 SOP
 
 寫於 2026-11-18。照順序做。標「你」的是要你本人用自己的帳號操作的步驟，標「Claude」的是回來跟 Claude 說一聲、由 Claude 做的步驟。
 
@@ -8,7 +8,7 @@
 
 | 東西 | 放在哪裡 | 網址 |
 |---|---|---|
-| web | GitHub Pages | `https://beethoreven.github.io/minyou_t_forum-web/` |
+| web | GitHub Pages | `https://beethoreven.github.io/minyou-t-forum-web/` |
 | backend | Render（新加坡，免費方案） | `https://minyou-t-forum-backend.onrender.com`（以 Render 實際給的為準） |
 | 資料庫（成員、公告、文章、回覆、附圖） | Neon（新加坡，免費方案） | — |
 | 社區文檔 | 你的 Google Drive 的一個資料夾 | — |
@@ -35,14 +35,14 @@
 ### 3. Google Cloud：建立登入用的用戶端 ID
 
 1. 打開 <https://console.cloud.google.com/auth/clients>，按「建立用戶端」。
-2. 應用程式類型選「網頁應用程式」，名稱填 `minyou_t_forum-web`。
+2. 應用程式類型選「網頁應用程式」，名稱填 `minyou-t-forum-web`。
 3. 「已授權的 JavaScript 來源」加兩個，一字不差：
    - `https://beethoreven.github.io`
    - `http://localhost:8180`
 4. 「已授權的重新導向 URI」不用填。按「建立」。
 5. 複製「用戶端 ID」（長得像 `1234567890-xxxx.apps.googleusercontent.com`）。**這個值貼給 Claude。**
 
-注意：來源只有網域，不含後面的 `/minyou_t_forum-web/`，結尾也沒有斜線。多寫的話登入按鈕會直接失敗。
+注意：來源只有網域，不含後面的 `/minyou-t-forum-web/`，結尾也沒有斜線。多寫的話登入按鈕會直接失敗。
 
 ### 4. Google Cloud：讓程式能讀你的 Google Drive
 
@@ -64,7 +64,7 @@
 ### 6. Neon：建立資料庫
 
 1. 打開 <https://console.neon.tech/>，按「New Project」。
-2. 專案名稱填 `minyou_t_forum`，Postgres 版本選 **18**（跟本機一樣），Region 選 **AWS Asia Pacific (Singapore)**。Region 建好之後不能改。
+2. 專案名稱填 `minyou-t-forum`，Postgres 版本選 **18**（跟本機一樣），Region 選 **AWS Asia Pacific (Singapore)**。Region 建好之後不能改。
 3. 建好後按「Connect」，複製連線字串（`postgresql://…` 開頭，有 `-pooler` 的那個）。**這個字串是秘密**，步驟 8 貼進 Render。
 
 資料表不用自己建，backend 第一次啟動時會自動建好。
@@ -84,9 +84,9 @@ Claude 會做這幾件事：
 - 把用戶端 ID 填進 web 的 `js/config.js` 與本機 backend 的 `.env`（填完本機就能用 Google 登入）。
 - 幫兩個子專案寫 README。
 - 用 `gh` 在你的 GitHub 帳號建三個 repo，commit 並 push：
-  - `minyou_t_forum-web`：**公開**（GitHub 免費方案的 Pages 只能用公開的 repo）
-  - `minyou_t_forum-backend`：公開（教學範例；裡面沒有任何秘密）
-  - `minyou_t_forum`：**私有**（這一層放的是維護筆記與規格）
+  - `minyou-t-forum-web`：**公開**（GitHub 免費方案的 Pages 只能用公開的 repo）
+  - `minyou-t-forum-backend`：公開（教學範例；裡面沒有任何秘密）
+  - `minyou-t-forum`：**私有**（這一層放的是維護筆記與規格）
 - 把兩個子專案掛成 meta repo 的 submodule。
 
 想自己建 repo 也可以：到 <https://github.com/new> 建上面三個，都不要勾「Add a README」，建完跟 Claude 說。想改公開或私有，也在這時候說。
@@ -100,7 +100,7 @@ Claude 會做這幾件事：
 **這一步已經在 2026-11-18 做完**：服務在 `https://minyou-t-forum-backend.onrender.com`。下面是當時的設定，之後要檢查或重建時用。
 
 1. 打開 <https://dashboard.render.com/>。**建議先開一個新的 workspace 專門放這個服務**（左上角的 workspace 選單 → 新增）：免費方案每個 workspace 每月共用 750 小時，一個整個月都醒著的服務就會用掉 744 小時，跟別的服務放在一起會超過。
-2. 按「New」→「Web Service」，連結 GitHub，選 `minyou_t_forum-backend`。
+2. 按「New」→「Web Service」，連結 GitHub，選 `minyou-t-forum-backend`。
 3. 設定：
 
    | 欄位 | 值 |
@@ -135,11 +135,11 @@ Claude 會做這幾件事：
 
 ### 9. GitHub Pages：讓 web 上線
 
-**這一步已經在 2026-11-18 做完，可以跳過**：Claude 用 `gh` 開好了，網站在 <https://beethoreven.github.io/minyou_t_forum-web/>。下面是當時的設定，之後要檢查或重設時用。
+**這一步已經在 2026-11-18 做完，可以跳過**：Claude 用 `gh` 開好了，網站在 <https://beethoreven.github.io/minyou-t-forum-web/>。下面是當時的設定，之後要檢查或重設時用。
 
-1. 打開 <https://github.com/beethoreven/minyou_t_forum-web/settings/pages>。
+1. 打開 <https://github.com/beethoreven/minyou-t-forum-web/settings/pages>。
 2. Source 選「Deploy from a branch」，Branch 選 `main`、資料夾選 `/ (root)`，按「Save」。
-3. 一兩分鐘後，網站會出現在 <https://beethoreven.github.io/minyou_t_forum-web/>。
+3. 一兩分鐘後，網站會出現在 <https://beethoreven.github.io/minyou-t-forum-web/>。
 
 ---
 
@@ -157,7 +157,7 @@ Claude 會把這個網址填進 web 的 `js/config.js`，commit、push。GitHub 
 
 ### 11. 走一遍
 
-1. 打開 <https://beethoreven.github.io/minyou_t_forum-web/>。backend 如果剛好在休息，第一次要等一分鐘左右。
+1. 打開 <https://beethoreven.github.io/minyou-t-forum-web/>。backend 如果剛好在休息，第一次要等一分鐘左右。
 2. 按「使用 Google 帳戶登入」，用 `FIRST_ADMIN_EMAIL` 那個帳號。登入後右上角應該是「你的名字（管理員）」，還有「後台」。
 3. 發一則公告、發一篇文章、回覆一則。公告與文章各附一張圖試試看。
 4. 「社區文檔」頁籤應該列出 Google Drive 資料夾裡的檔案，點一份確認下載得到。
@@ -176,6 +176,8 @@ Render 免費方案的服務閒置 15 分鐘就休息，下一位訪客要等它
 
 ### 13. 開啟後台的文檔上傳（你，約十分鐘，只要做一次）
 
+**這一步已經在 2026-11-19 做完**：後台已經可以上傳、刪除文檔，線上試過一次上傳與刪除都成功。下面是當時實際的做法，之後要重做（例如換帳號）時照著做。
+
 做完這一步，後台的「文檔」才會出現「上傳文檔」的按鈕。之後不管是誰在後台上傳，檔案都會進你的 Google Drive 資料夾，操作的人不需要知道背後有 Google Drive。
 
 **還沒做之前**：社區文檔照樣看得到、下載得到；後台的「文檔」顯示的是「開啟文檔的資料夾」，要新增檔案只能直接到 Google Drive 放。
@@ -185,25 +187,26 @@ Render 免費方案的服務閒置 15 分鐘就休息，下一位訪客要等它
 #### 13-1. 建立小程式
 
 1. 用**文件資料夾主人的那個 Google 帳號**打開 <https://script.google.com/home>，按左上角的「新專案」。
-2. 在另一個分頁打開 <https://raw.githubusercontent.com/beethoreven/minyou_t_forum-backend/main/tools/apps_script/documents.gs>，全選、複製。
-3. 回到小程式的編輯器，把裡面原本的內容全部刪掉，貼上剛剛複製的內容。
-4. 點最上面的「未命名的專案」，改成 `minyou_t_forum-documents`。按存檔（Cmd+S）。
+2. 在另一個分頁打開 <https://raw.githubusercontent.com/beethoreven/minyou-t-forum-backend/main/tools/apps_script/documents.gs>，在那一頁按 Cmd+A 全選、Cmd+C 複製。要複製的是那一頁的程式內容，不是網址。
+3. 回到小程式的編輯器，按 Cmd+A 全選原本的內容，再按 Cmd+V 貼上蓋掉。第一行應該是 `/**`，一共 118 行；上方「偵錯」旁邊的選單會出現 `doPost`。不用按「執行」。
+4. 點最上面的「未命名的專案」，改成 `minyou-t-forum-documents`。按存檔（Cmd+S）。
 
 #### 13-2. 填兩個指令碼屬性
 
-1. 先產生一串密語。在終端機執行下面這一行，它會印出一串 64 個字的亂碼：
+先填 `FOLDER_ID`，再產生密語、填 `SECRET`，剪貼簿才不會被蓋掉。
+
+1. 打開 <https://dashboard.render.com/>，點進 `minyou-t-forum-backend` →「Environment」，按 `DRIVE_FOLDER_ID` 旁邊的眼睛圖示顯示它的值，複製起來。也可以打開 Google Drive 的那個資料夾，複製網址 `folders/` 後面那一串。（換帳號的時候，這裡要改用新資料夾的代號，見最後一節。）
+2. 回到小程式，按左邊的齒輪「專案設定」，拉到最下面的「指令碼屬性」，按「新增指令碼屬性」：屬性填 `FOLDER_ID`，值貼上剛剛複製的代號。
+3. 在終端機**執行**下面這一行（是執行，不是貼進編輯器）。它會產生一串 64 個字的亂碼，直接放進剪貼簿，畫面上不會顯示：
 
    ```bash
-   openssl rand -hex 32
+   openssl rand -hex 32 | tr -d '\n' | pbcopy
    ```
 
-   **這串亂碼是秘密**：等一下要原封不動貼到兩個地方（這裡與 Render），不要貼到對話裡。
-2. 回到小程式，按左邊的齒輪「專案設定」，拉到最下面的「指令碼屬性」，按「新增指令碼屬性」，加兩個之後按「儲存指令碼屬性」：
+4. 回到「指令碼屬性」，再按一次「新增指令碼屬性」：屬性填 `SECRET`，值按 Cmd+V 貼上。
+5. 按「儲存指令碼屬性」。存好之後會有 `FOLDER_ID`、`SECRET` 兩列，名稱要全大寫、一字不差。
 
-   | 屬性 | 值 |
-   |---|---|
-   | `SECRET` | 剛剛那串亂碼 |
-   | `FOLDER_ID` | 文件資料夾的代號，跟 Render 的 `DRIVE_FOLDER_ID` 一樣（第 5 步記下的那一串） |
+**這串密語是秘密**，不要貼到對話裡。也不用另外記下來：13-4 要填進 Render 時，再回這個設定頁複製。
 
 #### 13-3. 部署
 
@@ -211,24 +214,21 @@ Render 免費方案的服務閒置 15 分鐘就休息，下一位訪客要等它
 2. 「選取類型」旁邊的齒輪 → 選「網頁應用程式」。
 3. 兩個選項一定要這樣選：
    - 執行身分：**我**
-   - 誰可以存取：**所有人**
+   - 存取權（可能寫「具有存取權的使用者」）：**任何人**。不要選有「Google 帳戶」字樣的那一個：那個要先登入 Google，論壇的伺服器登不進去，上傳就會失敗。
 4. 按「部署」。第一次會要求授權：
    1. 按「授權存取權」，選你的帳號。
-   2. 畫面會說「Google 尚未驗證這個應用程式」。這是因為這支小程式是你自己的、沒有送給 Google 審核，屬於正常情況。按左下角的「進階」→「前往 minyou_t_forum-documents（不安全）」。
-   3. 按「允許」。授權畫面寫的是可以存取你整個雲端硬碟，那是 Google 給這類小程式的最小單位，沒辦法只勾一個資料夾；實際上這支小程式只會動 `FOLDER_ID` 那一個資料夾，程式碼就是你剛剛貼的那一份。
-5. 部署完成後，複製「網頁應用程式」底下的網址（`https://script.google.com/macros/s/…/exec`，結尾是 `/exec`）。這個網址不是秘密。
+   2. 畫面會說「Google 尚未驗證這個應用程式」。這是因為這支小程式是你自己的、沒有送給 Google 審核，屬於正常情況。按左下角的「進階」→「前往 minyou-t-forum-documents（不安全）」。
+   3. 如果出現一排可以勾選的權限，全部勾選。
+   4. 按「允許」。授權畫面寫的是可以存取你整個雲端硬碟，那是 Google 給這類小程式的最小單位，沒辦法只勾一個資料夾；實際上這支小程式只會動 `FOLDER_ID` 那一個資料夾，程式碼就是你剛剛貼的那一份。
+5. 部署完成後，按「網頁應用程式」底下的網址的「複製」（`https://script.google.com/macros/s/…/exec`，結尾是 `/exec`），再按「完成」。這個網址不是秘密，可以貼給 Claude，讓它先從外面試打一次：帶錯的密語應該回 `forbidden`。
 
 #### 13-4. 告訴 backend
 
 1. 打開 <https://dashboard.render.com/>，點進 `minyou-t-forum-backend` →「Environment」。
-2. 加兩個環境變數，**值的前後不要加引號**，按「Save Changes」：
-
-   | 名稱 | 值 |
-   |---|---|
-   | `APPS_SCRIPT_URL` | 13-3 複製的網址 |
-   | `APPS_SCRIPT_SECRET` | 13-2 的那串亂碼 |
-
-3. Render 會自動重新部署，等它顯示 Live（大約一分鐘）。
+2. 先加 `APPS_SCRIPT_URL`，值貼上 13-3 複製的網址。
+3. 再加 `APPS_SCRIPT_SECRET`，值從小程式複製：回到小程式 → 齒輪「專案設定」→「指令碼屬性」→「編輯指令碼屬性」→ 點一下 `SECRET` 的值那一格 → Cmd+A、Cmd+C →「取消」（不要改到任何東西）→ 回到 Render 貼上。
+4. 兩個都加好之後按「Save Changes」。跳出選單時，選有「deploy」的那一個，不要選「Save only」。**值的前後不要加引號，也不要多空白。**
+5. 等 Render 顯示部署完成（Live），大約一兩分鐘。部署失敗的話看 Logs 最後幾行：它只會寫是哪一個設定有問題，不會印出設定的值。
 
 #### 13-5. 試一次
 
@@ -243,11 +243,11 @@ Render 免費方案的服務閒置 15 分鐘就休息，下一位訪客要等它
 |---|---|
 | 密語對不上 | Render 的 `APPS_SCRIPT_SECRET` 與小程式的 `SECRET` 是不是一模一樣（前後有沒有多的空白） |
 | 打不開文檔的資料夾 | 小程式的 `FOLDER_ID` 是不是資料夾的代號（不是整個網址）；部署小程式的帳號是不是資料夾的主人 |
-| 沒有照約定的格式回應 | `APPS_SCRIPT_URL` 是不是結尾 `/exec` 的那個網址；13-3 的「誰可以存取」是不是選「所有人」 |
+| 沒有照約定的格式回應 | `APPS_SCRIPT_URL` 是不是結尾 `/exec` 的那個網址；13-3 的存取權是不是選「任何人」 |
 | 不認得這個要求 | 貼進去的是不是最新的 `documents.gs`；改過內容之後有沒有重新部署新的版本（見下面） |
 | 還沒有開啟從後台上傳的功能 | Render 的兩個環境變數有沒有存進去、服務有沒有重新部署完 |
 
-「所有人」都連得到小程式的網址，但沒有密語的請求一律被拒絕，而且它只會動那一個資料夾，碰不到你 Google Drive 裡的其他東西。
+任何人都連得到小程式的網址，但沒有密語的請求一律被拒絕，而且它只會動那一個資料夾，碰不到你 Google Drive 裡的其他東西。
 
 之後如果 `documents.gs` 的內容有更新：把新的內容貼進小程式、存檔，再到「部署」→「管理部署作業」→ 鉛筆（編輯）→ 版本選「新版本」→「部署」。網址不會變，Render 不用改。
 
