@@ -39,9 +39,6 @@
 3. 「已授權的 JavaScript 來源」加兩個，一字不差：
    - `https://minyou-t-forum.github.io`
    - `http://localhost:8180`
-
-   現在的用戶端裡還多一個 `https://beethoreven.github.io`：網站 2026-11-23 搬家之前用的來源，暫時留著，之後會刪。重建用戶端的話不用加它。
-
 4. 「已授權的重新導向 URI」不用填。按「建立」。
 5. 複製「用戶端 ID」（長得像 `1234567890-xxxx.apps.googleusercontent.com`）。**這個值貼給 Claude。**
 
@@ -124,7 +121,7 @@ Claude 會做這幾件事：
    | 名稱 | 值 |
    |---|---|
    | `DATABASE_URL` | 步驟 6 的 Neon 連線字串 |
-   | `ALLOWED_ORIGINS` | `https://minyou-t-forum.github.io,https://beethoreven.github.io`（後面那個是網站 2026-11-23 搬家之前的來源，暫時留著，之後會刪；重建服務的話只填前面那個） |
+   | `ALLOWED_ORIGINS` | `https://minyou-t-forum.github.io` |
    | `GOOGLE_CLIENT_ID` | 步驟 3 的用戶端 ID |
    | `FIRST_ADMIN_EMAIL` | 你要當管理員的 Google 帳號（你一個人） |
    | `SERVICE_ACCOUNT_JSON` | 步驟 4 下載的 `.json` 檔，用文字編輯器打開，整個內容貼上 |

@@ -17,7 +17,7 @@
 
 兩個子系統各自的部署步驟寫在它們的 README。但有三個值是互相引用的，缺任何一個登入都會失敗，所以整套照順序做的步驟放在這一層的 [`docs/sop-go-live.md`](docs/sop-go-live.md)：
 
-- 前端的來源（`https://minyou-t-forum.github.io`，不含路徑）要填進後端的 `ALLOWED_ORIGINS`，也要填進 Google OAuth 用戶端 ID 的「已授權的 JavaScript 來源」。網站搬到這個網址之前用的舊來源 `https://beethoreven.github.io`，目前兩邊也都還留著，之後會拿掉。
+- 前端的來源（`https://minyou-t-forum.github.io`，不含路徑）要填進後端的 `ALLOWED_ORIGINS`，也要填進 Google OAuth 用戶端 ID 的「已授權的 JavaScript 來源」。
 - 後端的網址要填進前端的 `js/config.js`。
 - Google OAuth 用戶端 ID 要同時填進後端的 `GOOGLE_CLIENT_ID` 與前端的 `js/config.js`。
 
@@ -85,7 +85,7 @@ Members sign in with a Google account and are reviewed after registering; roles 
 
 Each subsystem's own deployment steps are in its README. But three values reference each other, and sign-in fails if any one is missing, so the full ordered procedure lives at this level in [`docs/sop-go-live.md`](docs/sop-go-live.md):
 
-- The frontend's origin (`https://minyou-t-forum.github.io`, without a path) goes into the backend's `ALLOWED_ORIGINS` and into the Google OAuth client ID's "Authorized JavaScript origins". The origin used before the site moved to this address, `https://beethoreven.github.io`, is still listed in both places for now and will be removed later.
+- The frontend's origin (`https://minyou-t-forum.github.io`, without a path) goes into the backend's `ALLOWED_ORIGINS` and into the Google OAuth client ID's "Authorized JavaScript origins".
 - The backend's URL goes into the frontend's `js/config.js`.
 - The Google OAuth client ID goes into both the backend's `GOOGLE_CLIENT_ID` and the frontend's `js/config.js`.
 
