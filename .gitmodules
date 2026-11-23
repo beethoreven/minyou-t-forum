@@ -3,4 +3,4 @@
 	url = https://github.com/beethoreven/minyou-t-forum-backend.git
 [submodule "minyou-t-forum-web"]
 	path = minyou-t-forum-web
-	url = https://github.com/beethoreven/minyou-t-forum-web.git
+	url = https://github.com/minyou-t-forum/minyou-t-forum-web.git

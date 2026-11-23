@@ -12,6 +12,8 @@
 | 網站 | `https://beethoreven.github.io/minyou_t_forum-web/` | <https://beethoreven.github.io/minyou-t-forum-web/> |
 | 本機資料夾 | `/Users/darkather/Codebase/minyou_t_forum` | `/Users/darkather/Codebase/minyou-t-forum` |
 
+上表是改名當時的樣子。2026-11-23 web 的 repo 又轉移到 GitHub 組織 `minyou-t-forum`：repo 在 <https://github.com/minyou-t-forum/minyou-t-forum-web>，網站在 <https://minyou-t-forum.github.io/minyou-t-forum-web/>。
+
 **不會變的**：backend 的網址（`https://minyou-t-forum-backend.onrender.com`，本來就是連字號）、Google 登入、服務帳號、小程式的網址與密語、Neon、Render 的環境變數、中文名稱「老爺華廈論壇」。
 
 **進度（2026-11-19）**：第 1、2 步做完了，第 3 步不用做（Render 自動跟上了）。還剩第 4、5 步，以及選用的第 6 步，都是你的。本機資料庫的名稱 `minyou_t_forum_dev`、`minyou_t_forum_test` 不改：PostgreSQL 的名稱裡不能直接用連字號。
@@ -59,8 +61,8 @@ Render 通常會跟著 GitHub 改名。如果 Claude 在第 2 步發現推了之
 
 ## 4.（你）用新網址登入一次
 
-1. 打開 <https://beethoreven.github.io/minyou-t-forum-web/>，把瀏覽器的書籤換成這個網址。
-2. 要重新登入一次：瀏覽器存登入資料的名稱跟著改名了，舊的登入資料不會帶過來。之前用來註冊的測試帳號也一樣。
+1. 打開 <https://minyou-t-forum.github.io/minyou-t-forum-web/>，把瀏覽器的書籤換成這個網址（改名當時是 `https://beethoreven.github.io/minyou-t-forum-web/`，2026-11-23 網站又搬到這裡，打開舊的會轉過來）。
+2. 要重新登入一次：舊網址存的登入資料帶不過來（存的名稱改了，網站也換了網址）。之前用來註冊的測試帳號也一樣。
 3. 舊網址 `https://beethoreven.github.io/minyou_t_forum-web/` 會顯示 404，這是正常的。
 
 ## 5.（你）在新的資料夾開一個新的 Claude session

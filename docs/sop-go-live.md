@@ -8,7 +8,7 @@
 
 | 東西 | 放在哪裡 | 網址 |
 |---|---|---|
-| web | GitHub Pages | `https://beethoreven.github.io/minyou-t-forum-web/` |
+| web | GitHub Pages | `https://minyou-t-forum.github.io/minyou-t-forum-web/`（2026-11-23 從 `https://beethoreven.github.io/minyou-t-forum-web/` 搬過來） |
 | backend | Render（新加坡，免費方案） | `https://minyou-t-forum-backend.onrender.com`（以 Render 實際給的為準） |
 | 資料庫（成員、公告、文章、回覆、附圖） | Neon（新加坡，免費方案） | — |
 | 社區文檔 | 你的 Google Drive 的一個資料夾 | — |
@@ -37,8 +37,11 @@
 1. 打開 <https://console.cloud.google.com/auth/clients>，按「建立用戶端」。
 2. 應用程式類型選「網頁應用程式」，名稱填 `minyou-t-forum-web`。
 3. 「已授權的 JavaScript 來源」加兩個，一字不差：
-   - `https://beethoreven.github.io`
+   - `https://minyou-t-forum.github.io`
    - `http://localhost:8180`
+
+   現在的用戶端裡還多一個 `https://beethoreven.github.io`：網站 2026-11-23 搬家之前用的來源，暫時留著，之後會刪。重建用戶端的話不用加它。
+
 4. 「已授權的重新導向 URI」不用填。按「建立」。
 5. 複製「用戶端 ID」（長得像 `1234567890-xxxx.apps.googleusercontent.com`）。**這個值貼給 Claude。**
 
@@ -121,7 +124,7 @@ Claude 會做這幾件事：
    | 名稱 | 值 |
    |---|---|
    | `DATABASE_URL` | 步驟 6 的 Neon 連線字串 |
-   | `ALLOWED_ORIGINS` | `https://beethoreven.github.io` |
+   | `ALLOWED_ORIGINS` | `https://minyou-t-forum.github.io,https://beethoreven.github.io`（後面那個是網站 2026-11-23 搬家之前的來源，暫時留著，之後會刪；重建服務的話只填前面那個） |
    | `GOOGLE_CLIENT_ID` | 步驟 3 的用戶端 ID |
    | `FIRST_ADMIN_EMAIL` | 你要當管理員的 Google 帳號（你一個人） |
    | `SERVICE_ACCOUNT_JSON` | 步驟 4 下載的 `.json` 檔，用文字編輯器打開，整個內容貼上 |
@@ -135,11 +138,11 @@ Claude 會做這幾件事：
 
 ### 9. GitHub Pages：讓 web 上線
 
-**這一步已經在 2026-11-18 做完，可以跳過**：Claude 用 `gh` 開好了，網站在 <https://beethoreven.github.io/minyou-t-forum-web/>。下面是當時的設定，之後要檢查或重設時用。
+**這一步已經在 2026-11-18 做完，可以跳過**：Claude 用 `gh` 開好了。2026-11-23 web 的 repo 轉移到 GitHub 組織 `minyou-t-forum`，網站跟著搬到 <https://minyou-t-forum.github.io/minyou-t-forum-web/>，設定照舊。下面是現在的設定，之後要檢查或重設時用。
 
-1. 打開 <https://github.com/beethoreven/minyou-t-forum-web/settings/pages>。
+1. 打開 <https://github.com/minyou-t-forum/minyou-t-forum-web/settings/pages>。
 2. Source 選「Deploy from a branch」，Branch 選 `main`、資料夾選 `/ (root)`，按「Save」。
-3. 一兩分鐘後，網站會出現在 <https://beethoreven.github.io/minyou-t-forum-web/>。
+3. 一兩分鐘後，網站會出現在 <https://minyou-t-forum.github.io/minyou-t-forum-web/>。
 
 ---
 
@@ -157,7 +160,7 @@ Claude 會把這個網址填進 web 的 `js/config.js`，commit、push。GitHub 
 
 ### 11. 走一遍
 
-1. 打開 <https://beethoreven.github.io/minyou-t-forum-web/>。backend 如果剛好在休息，第一次要等一分鐘左右。
+1. 打開 <https://minyou-t-forum.github.io/minyou-t-forum-web/>。backend 如果剛好在休息，第一次要等一分鐘左右。
 2. 按「使用 Google 帳戶登入」，用 `FIRST_ADMIN_EMAIL` 那個帳號。登入後右上角應該是「你的名字（管理員）」，還有「後台」。
 3. 發一則公告、發一篇文章、回覆一則。公告與文章各附一張圖試試看。
 4. 「社區文檔」頁籤應該列出 Google Drive 資料夾裡的檔案，點一份確認下載得到。

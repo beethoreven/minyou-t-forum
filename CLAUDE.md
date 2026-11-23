@@ -25,6 +25,7 @@
 5. web 與 backend 上線之後，使用者在線上邊用邊提了一批修改：後台加上「新增公告」「新增文檔」；整個網站的字加大（社區長輩多）；文章可以附圖（最多五張、壓成 480P）；審核中畫面的文字分兩行；頁首把審核中的人標成「審核中」、不能出現 `false`；還不能用論壇的人，網址不該停在 `#/admin`；照 boo-king-king 加防濫用；`/health` 回版本號。這一批都上線了（backend `a7c6427`、web `67e2daf`）。
 6. 接著使用者把儲存的要求講清楚，一共三條：「1. 論壇發文要可以附圖 2. 公告要可以附圖 3. 社區文檔放我的Google」，而且文檔要「從介面上可以丟檔案上去，不是開路徑給我」「未來操作的人可能都是3C白痴，這件事不能複雜化」。Claude 一度提議把文檔也存資料庫，被他否決。說明過服務帳號寫不進個人的 Google Drive、也比較過 all-mo-diary 的做法之後，他決定：「那就照小程式做吧 但你要保留未來可能改變這個公用檔案對應帳號的空間」。結果是：附圖（公告與文章）存資料庫；文檔從後台上傳，經過一支由他部署的小程式（Apps Script）放進他的 Google Drive；放檔案的帳號沒有寫死，換帳號只改三個設定。這一批在 2026-11-19 上線了（backend `ba8c030`、web `ce45cdd`，兩邊都用版本號確認過換版）。
 7. 2026-11-21：跨專案的協調 session（使用者交給它主導全部專案的安全檢查）先請這個專案做了安全模型與隱性狀態機的分析，之後轉達使用者的指示：「中低風險、不用他介入的」由它主導直接修，卡到要使用者動手的回報給它統一轉達。這個專案修了 13 項：第一位管理員只在沒有任何管理員時建立；停用時作廢所有憑證、後台加「登出他所有的裝置」；後台改帳號帶「改之前的樣子」並鎖住那一筆（舊畫面回 409）；公告與文章編輯帶版本號（回 409）；版主發公告與上傳文檔的上限；寫入上限改成拿個人的 advisory lock 再數（同時送出擋得下）；`/auth/login` 限速；附圖在伺服器重新存檔（Pillow 13.0.0，去掉 EXIF、擋尺寸炸彈）；附圖快取改一小時加 `Vary: Authorization`；版主與管理員名字旁加角色標籤；重新登入後比對 email、換人就丟掉待送的請求；資料庫加「版主與管理員必須已審核」的跨欄位限制（`NOT VALID` 再驗證，既有資料不擋啟動）。照協調 session 的規則，這一批每一項都有測試、commit 前跑了 known-issue-check（跟下面「測試從簡」的慣例不同，是這次安全修正的例外）。協調 session 核對通過，另外要求一起把 `google-auth` 升到 2.63.0（298 個測試照樣全過）、修掉後台「文檔」區連續刪除時舊清單蓋掉新清單的問題（同樣用載入次數比對，在瀏覽器模擬兩次重新載入、讓先發出的那次最後才回來，確認結果正確）。要 commit、push 時被 app 的自動模式擋下（推送的同意來自協調 session，不是使用者本人），使用者本人說「推上去」之後才推。2026-11-22 上線：backend `20f53f6`、web `c3a3dbc`，兩邊都用版本號確認過換版。
+8. 2026-11-23：協調 session 把 web 的 repo 轉移到 GitHub 組織 `minyou-t-forum`（安全修正的 S1：前端搬到專屬網址，不再跟使用者其他專案共用同一個來源），網站變成 <https://minyou-t-forum.github.io/minyou-t-forum-web/>。舊網址回 404，`beethoreven.github.io` 的 404 頁「網址已搬家」會用 `redirect.js` 轉到新網址。backend 的 `ALLOWED_ORIGINS` 與 Google 登入用戶端的來源暫時新舊都收，舊的等使用者之後拿掉。新網址是另一個來源，瀏覽器存的登入資料帶不過去，每個人都要在新網址重新登入一次。同一天把文件裡的網址改成新的（backend 的 README、meta repo 的 README、SOP 與這份筆記），連同搬家腳本改的 `.gitmodules` 一起 commit。
 
 ### 接下來要做的事（照順序）
 
@@ -38,12 +39,12 @@
 | 4 | Claude | **不用做**：Render 給的網址跟 `js/config.js` 原本填的一模一樣，web 不用改 |
 | 5 | 使用者 | SOP 第 11 步驗證：用自己的 Google 帳號在線上登入、發公告、下載文件、關掉分頁再打開。**還沒做** |
 | 6 | 使用者 | SOP 第 13 步：部署小程式，在 Render 加 `APPS_SCRIPT_URL`、`APPS_SCRIPT_SECRET`。**已完成（2026-11-19）**：Claude 一段一段帶著做，使用者在線上的後台上傳一個檔案、再刪掉，兩個都成功 |
-| 7 | 使用者 | 改名（`docs/sop-rename.md`）：在 GitHub 把三個 repo 改名，**已完成（2026-11-19）**，Claude 接著推上去、搬好本機資料夾。還剩使用者自己的：用新網址重新登入一次（瀏覽器存登入資料的名稱改了）、在新的資料夾開新的 session、（選用）改 Google 登入用戶端、Neon、小程式上顯示用的名字 |
-| 8 | 使用者 | 安全修正裡要使用者自己做的（協調 session 統一轉達）：Neon 主控台設用量警示；前端搬到專屬網址（S1，另外處理中）；GitHub 規則或 Render 自動部署（S2）；拿掉 `.claude/settings.local.json` 的 `Bash(git config *)`（S3）；刪掉下載資料夾裡的服務帳號金鑰檔（S4）；版主之間能不能互改的規則（S9）；小程式密語外洩時的處理與 LockService（S12，要重新部署小程式）。**都還沒做** |
+| 7 | 使用者 | 改名（`docs/sop-rename.md`）：在 GitHub 把三個 repo 改名，**已完成（2026-11-19）**，Claude 接著推上去、搬好本機資料夾。還剩使用者自己的：用新網址重新登入一次（網站 2026-11-23 又搬到 `https://minyou-t-forum.github.io/minyou-t-forum-web/`，在那裡登入）、在新的資料夾開新的 session、（選用）改 Google 登入用戶端、Neon、小程式上顯示用的名字 |
+| 8 | 使用者 | 安全修正裡要使用者自己做的（協調 session 統一轉達）：Neon 主控台設用量警示；前端搬到專屬網址（S1，2026-11-23 協調 session 搬好了，剩從 Render 的 `ALLOWED_ORIGINS` 與 Google 登入用戶端拿掉舊來源 `https://beethoreven.github.io`）；GitHub 規則或 Render 自動部署（S2）；拿掉 `.claude/settings.local.json` 的 `Bash(git config *)`（S3）；刪掉下載資料夾裡的服務帳號金鑰檔（S4）；版主之間能不能互改的規則（S9）；小程式密語外洩時的處理與 LockService（S12，要重新部署小程式）。除了 S1，**都還沒做** |
 
 - 進度（2026-11-18）：使用者已經建好登入用的用戶端 ID 並給了 Claude，已填進 `js/config.js` 與 `.env`。他在「把 Google Drive 資料夾共用給服務帳號」那一步卡住過：把用戶端 ID 當成服務帳號的 email 貼進共用視窗，Google Drive 回「系統無法判讀…的電子郵件地址」。已經跟他說明要貼的是服務帳號的 email，SOP 也補了說明。後來服務帳號、資料夾的共用、Neon 都設定好了（2026-11-19 確認：線上讀得到、也寫得進 Google Drive 的資料夾）。
 - **帶使用者操作時的教訓**（2026-11-19 做第 13 步）：Claude 給了一行「要在終端機執行」的 `pbcopy < …` 指令，使用者把那一行指令本身貼進了 Apps Script 的編輯器，存檔時報「Invalid regular expression flags」（第一行的 `/Users/darkather` 被當成正規表示式）。之後給指令要寫明是「執行」，要貼的內容另外給網址；網址放在 ```text 區塊，不要放在會出現執行按鈕的 ```bash 區塊。Claude 自己的 Bash 執行 `pbcopy` 放不進使用者的剪貼簿（沙盒擋住）；`pbpaste` 讀得到，但要加 `LC_ALL=en_US.UTF-8`，不然中文會亂碼、看起來像內容壞掉。
-- **push 之後怎麼確認線上換版了**：backend 看 `curl https://minyou-t-forum-backend.onrender.com/health` 回的 `version`，要等於 `git -C minyou-t-forum-backend rev-parse --short HEAD`（通常一分鐘內）。web 看 `gh api repos/beethoreven/minyou-t-forum-web/pages/builds/latest` 的 commit。這兩個都確認過才算上線了。
+- **push 之後怎麼確認線上換版了**：backend 看 `curl https://minyou-t-forum-backend.onrender.com/health` 回的 `version`，要等於 `git -C minyou-t-forum-backend rev-parse --short HEAD`（通常一分鐘內）。web 看 `gh api repos/minyou-t-forum/minyou-t-forum-web/pages/builds/latest` 的 commit。這兩個都確認過才算上線了。
 - **push 是對外的動作，使用者說好才做。** 兩個子專案是公開的 repo，推上去就公開了；而且 backend 推到 `main` 會讓 Render 重新部署，web 推到 `main` 會更新 GitHub Pages。這一層（`minyou-t-forum`）是私有的，裡面有維護筆記，不要改成公開。本機 `gh` 已經登入帳號 `beethoreven`。
 - 秘密（Neon 的連線字串、服務帳號的金鑰、小程式的密語）只由使用者自己貼進 Render 與小程式的指令碼屬性，不要請他貼到對話裡，也不要寫進任何檔案。
 - **放文檔的 Google 帳號之後可能會換**（使用者指定要留這個空間）。所以不要把 Google Drive 的檔案代號、資料夾、帳號寫進資料庫或程式：backend 只認 `DRIVE_FOLDER_ID`、`APPS_SCRIPT_URL`、`APPS_SCRIPT_SECRET` 三個設定，小程式只認它的兩個指令碼屬性，文件清單一律即時向資料夾查。換帳號的步驟在 `docs/sop-go-live.md` 的「以後要換一個 Google 帳號放文檔」。
@@ -67,6 +68,7 @@
 - **線上，改名之後已經確認的**（2026-11-19）：GitHub 改名後 Render 自動跟上（推了之後 `/health` 回 `c363ab2`，不用重新接 repo）；新網址 `https://beethoreven.github.io/minyou-t-forum-web/` 打得開、登入按鈕畫得出來、主控台沒有錯誤，用的是新的 `minyou-t-forum.session`；舊網址回 404；backend 的跨來源設定不用改（來源還是 `https://beethoreven.github.io`）。本機資料夾改名後重建了虛擬環境，268 個測試全過。
 - **線上，還沒確認的**：附圖（公告與文章都還沒有人在線上附過圖）、發文與回覆、文件下載、關掉分頁再打開還是登入狀態、手機實機。這些都要使用者本人的帳號（SOP 第 11 步）。還沒部署小程式時的「開啟文檔的資料夾」畫面，在線上沒有確認過；現在用不到了，除非之後拿掉小程式的設定。
 - **2026-11-21 的安全修正**：backend 298 個測試全過；上次分析時重現過的五個問題用同一支腳本再跑，全部擋下來了（版主連發公告在第 6 則被擋、舊畫面改帳號回 409、停用後舊憑證 401 且恢復後不復活、附圖快取標頭、同時送 8 篇只進去上限的 2 篇）。本機瀏覽器走過：角色標籤、編輯衝突（打的字留著）、後台舊畫面回 409 後重新載入並說明、「登出他所有的裝置」、真的從網頁附一張 1600×1200 的圖（瀏覽器縮成 640×480，伺服器重新存檔後沒有任何中繼資料）。重新登入比對 email 的兩種情況（換人、同一個人）是用模擬的 Google 回應驗證的，**真的 Google 登入畫面沒有在這個流程裡按過**。線上（2026-11-22 推上去之後）：`/health` 回 `20f53f6`，代表新版在正式資料庫上起得來（啟動時補上 version 欄位、document_uploads 表、跨欄位限制，Pillow 也在啟動時載入）；新的路徑不帶憑證都回 401；網站拿到新的程式，打得開、登入按鈕畫得出來、主控台沒有錯誤。登入之後的新功能（角色標籤、409、登出所有裝置、附圖重新存檔）在線上還沒有人實際操作過。正式資料庫的跨欄位限制有沒有驗證通過（convalidated），要看 Render 的 log 有沒有那一行 warning，或在 Neon 查；這次沒有碰正式資料庫。
+- **線上，網站搬家之後已經確認的**（2026-11-23）：新網址回 200，Pages 從 `minyou-t-forum/minyou-t-forum-web` 的 `main` 根目錄建置，版本是 `c3a3dbc`；打得開、登入按鈕畫得出來、主控台沒有任何訊息（沒有「來源不被允許」，代表 Google 用戶端已經加了新來源）；backend 對新舊兩個來源的預檢都回對應的 `Access-Control-Allow-Origin`，不相干的來源拿不到；舊網址回 404，頁面是「網址已搬家」，`redirect.js` 裡有轉到新網址的對應；`gh api` 用舊的 repo 路徑查，會轉到 `minyou-t-forum/minyou-t-forum-web`。在新網址真的按 Google 登入，還沒有人試過。
 - **「false」那個錯**：使用者在線上看到頁首多出 `false`。原因是把 `條件 && 元素` 直接傳給 `replaceChildren`，條件不成立時 `false` 被當成文字顯示。同一個寫法也讓每一則公告的內容頁底下多出 `false`，那一處是事後自己查出來的。兩處都改用 `js/ui.js` 的 `fill` 了。這個錯從加上權限那一版就在，當時沒有在瀏覽器裡打開過公告的內容頁，所以沒發現。以後畫面上有條件的內容一律用 `fill` 或 `el`。
 - **附圖**：公告與文章都可以附圖，存在資料庫（`stored_pictures` 表）。本機走通了：在瀏覽器發了一則附圖的公告，1600×1200 的圖縮成 640×480，顯示正常，刪除公告後資料庫裡沒有留下圖。文章的附圖是同一段程式，這一版只靠自動測試（兩邊各跑一次），沒有再用瀏覽器發一次。線上還沒有人真的附過圖。
 - **後台的文檔上傳與刪除**：本機用本機資料夾走通了（上傳、超過 10 MB 被擋、刪除、還沒開啟上傳時的畫面）。正式環境（backend → 小程式 → Google Drive）在 2026-11-19 由使用者在線上上傳一個檔案、再刪掉，兩個都成功。還沒試過的：接近 10 MB 的檔案、上傳同名的檔案、設定錯誤時畫面上的紅字。
@@ -110,14 +112,14 @@ cd minyou-t-forum-backend && .venv/bin/python tools/dev_session.py someone@examp
 | 資料夾 | 做什麼 | 目前狀態 |
 |---|---|---|
 | `minyou-t-forum-backend` | Flask API：登入、註冊審核、公告、文章、回覆、文件、後台 | submodule，<https://github.com/beethoreven/minyou-t-forum-backend>（公開）。已部署到 Render：`https://minyou-t-forum-backend.onrender.com` |
-| `minyou-t-forum-web` | 不用框架、沒有 build 流程的 web | submodule，<https://github.com/beethoreven/minyou-t-forum-web>（公開）。GitHub Pages 已經開好（2026-11-18，使用者同意後 Claude 用 `gh` 開的，`main` 分支的根目錄）：<https://beethoreven.github.io/minyou-t-forum-web/> |
+| `minyou-t-forum-web` | 不用框架、沒有 build 流程的 web | submodule，<https://github.com/minyou-t-forum/minyou-t-forum-web>（公開；2026-11-23 從 `beethoreven` 轉移到 GitHub 組織 `minyou-t-forum`）。GitHub Pages 已經開好（2026-11-18，使用者同意後 Claude 用 `gh` 開的，`main` 分支的根目錄）：<https://minyou-t-forum.github.io/minyou-t-forum-web/> |
 | `Minyou_T_doc` | 本機測試用的文件資料夾，使用者放的檔案 | 被 `.gitignore` 忽略，不進版控 |
 | `docs` | 規格與上線 SOP | 在 meta repo 裡 |
 
 使用者其他專案（all-mo-diary、mama-fufood、mama-stocker、fireless-war）的 backend 共用 router-backend。這個專案用獨立的 backend repo 與獨立的 Render 服務，不掛進 router-backend（2026-11-18 使用者確認），理由見 `docs/spec-backend.md` 第 2 節。
 
 - 子 repo 命名一律以專案全名 `minyou-t-forum` 開頭，不能縮寫。子 repo 的名稱是 `minyou-t-forum-backend`、`minyou-t-forum-web`（2026-11-18 使用者確認，2026-11-19 從底線改成連字號）。Render 的服務名稱是 `minyou-t-forum-backend`，跟 repo 同名（Render 的名稱本來就不能有底線，這也是改成連字號的原因之一）。
-- `.gitmodules` 裡的子模組網址用 HTTPS（`https://github.com/beethoreven/<repo>.git`），不要用 SSH host alias，那種寫法綁死特定一台機器的 `~/.ssh/config`，換機器會解析失敗。這台機器上各 repo 自己的 `origin` 可以用 SSH 別名 `github.com-beethoreven`。
+- `.gitmodules` 裡的子模組網址用 HTTPS（`https://github.com/<擁有者>/<repo>.git`：backend 在 `beethoreven` 底下，web 從 2026-11-23 起在組織 `minyou-t-forum` 底下），不要用 SSH host alias，那種寫法綁死特定一台機器的 `~/.ssh/config`，換機器會解析失敗。這台機器上各 repo 自己的 `origin` 可以用 SSH 別名 `github.com-beethoreven`。
 - 推的順序：先推兩個子專案，再推 meta repo，因為 meta repo 記的是子專案的 commit。
 - 子模組更新後，要在這個 repo `git add <子模組>` 並 commit，否則這裡記錄的指標還是舊的。
 
@@ -134,7 +136,7 @@ cd minyou-t-forum-backend && .venv/bin/python tools/dev_session.py someone@examp
 ## 待處理事項
 
 - 上線：web 與 backend 都在線上，後台的文檔上傳也開了（2026-11-19）。SOP 第 11 步還剩：在線上發附圖的公告與文章、回覆、下載文件、關掉分頁再打開。保活的外部排程（SOP 第 12 步）是選用的，使用者還沒決定。
-- 三個 repo 在 2026-11-22 都推上去了，沒有還沒 push 的修改。之後動手前一樣先看 `git status`；commit、push 前要使用者說好。backend 推上去會讓 Render 重新部署，web 推上去會更新線上的網站。web 會用到 backend 新的 API 時，backend 先推、web 後推。
+- 三個 repo 在 2026-11-22 都推上去了。2026-11-23 網站搬家後改文件裡網址的 commit（backend 與 meta repo 各一個），要使用者本人同意才推；有沒有推過，用 `git log origin/main..` 看。之後動手前一樣先看 `git status`；commit、push 前要使用者說好。backend 推上去會讓 Render 重新部署，web 推上去會更新線上的網站。web 會用到 backend 新的 API 時，backend 先推、web 後推。
 - 兩個子專案的 README 寫的步驟（本機執行、部署）還沒有人照著從頭跑過一次，上線時順便核對。
 - 2026-11-21 的安全修正已經在 2026-11-22 上線（backend `20f53f6`、web `c3a3dbc`）。線上的人要重新整理才拿到新畫面；舊畫面改帳號、編輯時會收到 409「請重新整理」，這是刻意的。
 - 套件：`google-auth` 升到 2.63.0、加入 Pillow 13.0.0，已經上線；其他直接相依的套件 2026-11-21 查過都是最新版。
