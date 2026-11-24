@@ -34,7 +34,8 @@
 | `app.py` | 路由。每個要保護的路由第一件事都是檢查身分 |
 | `wsgi.py` | 正式環境的進入點 |
 | `config.py` | 設定的唯一讀取點 |
-| `auth_utils/` | `google_auth.py` 驗證 Google 憑證、`sessions.py` 登入憑證、`access.py` 權限規則 |
+| `imaging.py` | 附圖在伺服器重新存檔：轉正、去掉中繼資料、擋掉尺寸太大的圖 |
+| `auth_utils/` | `google_auth.py` 驗證 Google 憑證、`sessions.py` 登入憑證、`access.py` 權限規則、`guard.py` 防濫用的各種上限 |
 | `db/` | 連線、建表、各資料表的讀寫。附圖的內容在 `pictures.py` |
 | `documents/` | 文件的清單、下載、上傳、刪除。`local_folder.py` 用本機資料夾，`google_drive.py` 用 Google Drive，介面相同 |
 | `tools/` | `local_db.sh` 本機資料庫、`dev_session.py` 本機開發時直接發登入憑證、`apps_script/documents.gs` 代為把文檔存進 Google Drive 的小程式 |
