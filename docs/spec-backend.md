@@ -74,6 +74,15 @@
 
 `id`、`user_id`、`size_bytes`、`created_at`。文檔本身在 Google Drive，這裡只用來算每個人一段時間內上傳了幾個、多少。
 
+### admin_actions（管理操作紀錄）【指定，2026-11-25 跨專案安全檢查的 X10，使用者同意派工】
+
+`id`、`actor_id`（還沒註冊的人被拒絕時是空的）、`actor_email`、`action`（動作代碼）、`target_id`（文字：成員、公告、文章、回覆的編號，或文檔的檔名、檔案代號）、`outcome`（`ok` 成功、`denied` 被拒）、`created_at`。
+
+- 記版主與管理員做的事：`announcement.create/update/delete`、改或刪別人的文章與回覆（`post.update`、`post.delete`、`reply.delete`）、`document.upload/delete`、後台改帳號（`user.approve`、`user.disable`、`user.enable`、`user.role`、`user.profile`，一次改了幾種就記幾筆）、`user.sign_out`。被拒絕（403）的特權操作也記，`user.update`、`action_log.view` 這兩個代碼只會出現在被拒絕的紀錄。
+- 不記內文、秘密、登入憑證、IP。
+- 成功的跟操作本身同一筆交易；文檔要連外，先記、沒做成再拿掉。被拒絕的另開交易記，同一個人、同一種動作一分鐘只記一筆。【建議】
+- 保留 180 天，寫入時順便刪掉更舊的。
+
 ### replies（回覆）
 
 `id`、`post_id`（指向 posts，文章刪除時回覆一起刪）、`body`、`author_id`、`created_at`。
@@ -195,6 +204,7 @@
 | `GET /admin/users` | 版主、管理員 | 成員列表，審核中的排最前面 |
 | `PUT /admin/users/<id>` | 版主、管理員 | 改顯示名稱、戶號、角色、狀態。要帶 `expected`，對不上回 409 `member_changed`。回應的 `changed` 說這次有沒有真的改到東西 |
 | `DELETE /admin/users/<id>/sessions` | 版主、管理員（版主只能對一般使用者用） | 讓這個人在所有裝置上登出，回應 `{"revoked": 張數}` |
+| `GET /admin/actions?before=<id>` | 管理員 | 管理操作紀錄，新的在前面、一頁 50 筆，唯讀【指定，2026-11-25 跨專案安全檢查的 X10，使用者同意派工】 |
 | `GET /admin/documents` | 版主、管理員 | 回 `can_upload`（能不能從後台上傳）、`max_bytes`（一個檔案的上限）、`extensions`（收哪些副檔名）、`manage_url`（不能上傳時，要去哪個網址放檔案） |
 | `POST /admin/documents` | 版主、管理員 | 上傳一份文檔，表單欄位名稱是 `file`。同名的檔案會被取代 |
 | `DELETE /admin/documents/<file_id>` | 版主、管理員 | 刪除一份文檔 |
