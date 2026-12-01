@@ -10,3 +10,7 @@ node_modules/
 !.claude/skills/
 # 本機測試用的社區文件，不進版控。
 /Minyou_T_doc/
+
+# 只留在本機，不進版控。
+CLAUDE.md
+CLAUDE.local.md
